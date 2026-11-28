@@ -3,136 +3,169 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>深夜のハウジング怪異 - 謎解き</title>
+<title>ALLAGAN TOME // 影の残響</title>
 <style>
   body {
     margin: 0;
-    background: #0b0c10;
-    color: #e5e7eb;
-    font-family: sans-serif;
-    line-height: 1.7;
+    background: #06090d;
+    color: #cde7e5;
+    font-family: monospace, sans-serif;
+    line-height: 1.75;
   }
   .wrap {
     max-width: 640px;
     margin: 0 auto;
+    padding: 18px;
+  }
+  .tome-frame {
+    background: linear-gradient(180deg, #0b141a 0%, #070c10 100%);
+    border: 1px solid #1f4e56;
+    box-shadow: 0 0 24px rgba(34, 211, 238, 0.12);
+    border-radius: 16px;
     padding: 20px;
   }
-  .badge {
-    display: inline-block;
-    font-size: 12px;
-    padding: 4px 10px;
-    border: 1px solid #7f1d1d;
-    color: #fca5a5;
-    border-radius: 999px;
-    margin-bottom: 12px;
-  }
-  .card {
-    background: #14171f;
-    border: 1px solid #262b38;
-    border-radius: 12px;
-    padding: 18px;
-    margin-bottom: 16px;
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: #5eead4;
+    border-bottom: 1px solid #163840;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
   }
   h1 {
-    font-size: 20px;
-    margin: 6px 0 12px;
-    color: #f9fafb;
+    font-size: 19px;
+    margin: 0 0 12px;
+    color: #ecfeff;
   }
   .log {
     white-space: pre-line;
-    color: #d1d5db;
+    color: #cbd5e1;
     font-size: 15px;
   }
-  input {
+  input, button {
     width: 100%;
     box-sizing: border-box;
     padding: 12px;
     margin-top: 10px;
-    border-radius: 8px;
-    border: 1px solid #374151;
-    background: #0b0c10;
-    color: #fff;
-    font-size: 16px;
+    border-radius: 10px;
+    font-size: 15px;
+  }
+  input {
+    border: 1px solid #25636e;
+    background: #05080b;
+    color: #e0f2fe;
   }
   button {
-    margin-top: 10px;
-    width: 100%;
-    padding: 12px;
-    border: none;
-    border-radius: 8px;
-    background: #991b1b;
-    color: #fff;
-    font-size: 16px;
+    border: 1px solid #2dd4bf;
+    background: #0f2930;
+    color: #ccfbf1;
     font-weight: bold;
     cursor: pointer;
   }
-  button:active { opacity: 0.8; }
+  button.hint {
+    background: #141923;
+    border-color: #475569;
+    color: #cbd5e1;
+  }
   .msg {
-    margin-top: 10px;
+    margin-top: 12px;
     min-height: 24px;
-    color: #fca5a5;
+    color: #fda4af;
     font-size: 14px;
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="badge">HORROR PUZZLE // EORZEA NIGHT</div>
-  <div class="card">
+  <div class="tome-frame">
+    <div class="top-bar">
+      <span>TOMESTONE // LINK-ACTIVE</span>
+      <span id="phase-label">PROLOGUE</span>
+    </div>
     <h1 id="stage-title">読み込み中...</h1>
     <div id="stage-text" class="log"></div>
-    <input id="answer-input" type="text" placeholder="答えを入力してね" autocomplete="off">
-    <button id="submit-btn">調べる / 答える</button>
+    <input id="answer-input" type="text" placeholder="ひらがなで入力してね" autocomplete="off">
+    <button id="submit-btn">トームストーンに送信</button>
+    <button id="hint-btn" class="hint">FF14内の探索ヒントを見る</button>
     <div id="feedback" class="msg"></div>
   </div>
 </div>
 <script>
-const stages = [
+const steps = [
   {
-    title: "第1幕：消えない地下の灯り",
-    text: "深夜の個人宅地下室。誰もいないはずなのに、壁の照明が明滅している。\n壁にはこう刻まれている。\n「光と闇の狭間で、ひかりを逆さに読め」",
-    answers: ["りかひ", "リカヒ"],
-    hint: "「ひかり」を後ろから読んでみよう。",
-    nextText: "照明がふっと静まり、奥の扉の鍵が外れる音がした…！"
+    phase: "START // PLAZA",
+    title: "拾い上げたトームストーン",
+    text: "リムサ・ロミンサのエーテライトプラザ（広場）で、冷たいトームストーンを拾い上げた。\n画面が淡く光り、誰かの記録が浮かび上がる。\n\n「……拾ったな。さっきから、おまえの後ろを歩いている足音に気づいているか？」\n\n都市内エーテライトの『漁師ギルド前（双剣士ギルド）』からすぐのところにある、下層甲板の桟橋へ向かえ。\nそこには小舟と倉庫があり、船頭レレナスや倉庫番ロンヴルドの姿も見えるはずだ。",
+    answers: ["いく", "ゆく", "むかう", "わかった", "ok", "ＯＫ"],
+    hint: "まずはエーテライトプラザから、漁師ギルド前（双剣士ギルド）近くの「下層甲板」の桟橋へ向かおう！準備ができたら「いく」や「わかった」と入力して次へ進もう。",
+    success: "トームストーンが微かに震えた。潮騒の向こうから、何かがついてくる……"
   },
   {
-    title: "クリア：夜明けのエーテライト",
-    text: "地下室を抜けると、朝日が差し込む広間に出た。\n怪異は消え、時計の針は 06:00 を指している。\n\nひでちゃん、最初の謎解きクリアやで！",
+    phase: "ACT 1-A // PIER",
+    title: "第1幕：桟橋で見えるもの",
+    text: "下層甲板の桟橋に着いた。\n近くには小舟と倉庫があり、船頭レレナスや倉庫番ロンヴルドの姿も見える。\n\nこの場所で目に入るものを、ひらがなで入力してトームストーンの反応を確かめよう。",
+    answers: ["こぶね", "そうこ"],
+    hint: "桟橋のそばにある「こぶね」か「そうこ」を、ひらがなで入力してみてな。",
+    success: "見えたものが重なった瞬間、水面の揺れがふっと止まる……"
+  },
+  {
+    phase: "ACT 1-B // LOOKOUT",
+    title: "第1幕：足元に伸びる気配",
+    text: "小舟と倉庫のそばで立ち止まり、周囲を見回してみよう（/lookout）。\nレレナスもロンヴルドも気づいていないのに、足元に黒い形が伸びている。\n\n次の文字の並びから、『1文字目』と『2文字目』を順番に拾ってできる言葉を唱えよ。\n\nか ・ げ ・ ろ ・ う",
+    answers: ["かげ"],
+    hint: "「か・げ・ろ・う」の1文字目「か」と、2文字目「げ」を続けて読んでみよう！",
+    success: "「かげ」と唱えた瞬間、足元の黒い形がわずかに震えた気がした……。"
+  },
+  {
+    phase: "ACT 1 CLEAR",
+    title: "第1幕 完了：消えない気配",
+    text: "桟橋の気配は静まったように見えた。\nけれど、トームストーンの画面には新しい文字が刻まれている。\n\n「……影を呼んだな。次は、人の気配が遠のく場所へ来い」\n\nひでちゃん、第1幕クリアやで！この調子で第2幕（フィールド）も一緒に作っていこうな〜！",
     answers: null
   }
 ];
 
-let current = 0;
+let idx = 0;
+const phaseEl = document.getElementById("phase-label");
 const titleEl = document.getElementById("stage-title");
 const textEl = document.getElementById("stage-text");
 const inputEl = document.getElementById("answer-input");
 const btnEl = document.getElementById("submit-btn");
+const hintBtnEl = document.getElementById("hint-btn");
 const msgEl = document.getElementById("feedback");
 
-function render() {
-  const s = stages[current];
+function draw() {
+  const s = steps[idx];
+  phaseEl.textContent = s.phase;
   titleEl.textContent = s.title;
   textEl.textContent = s.text;
   msgEl.textContent = "";
   inputEl.value = "";
-  const isEnd = !s.answers;
-  inputEl.style.display = isEnd ? "none" : "block";
-  btnEl.style.display = isEnd ? "none" : "block";
+  const done = !s.answers;
+  inputEl.style.display = done ? "none" : "block";
+  btnEl.style.display = done ? "none" : "block";
+  hintBtnEl.style.display = done ? "none" : "block";
 }
 
+hintBtnEl.addEventListener("click", () => {
+  const s = steps[idx];
+  if (s.hint) msgEl.textContent = s.hint;
+});
+
 btnEl.addEventListener("click", () => {
-  const s = stages[current];
+  const s = steps[idx];
   if (!s.answers) return;
-  const val = inputEl.value.trim();
+  const val = inputEl.value.trim().toLowerCase();
   if (s.answers.includes(val)) {
-    msgEl.textContent = s.nextText;
-    setTimeout(() => { current++; render(); }, 1100);
+    msgEl.textContent = s.success;
+    setTimeout(() => { idx++; draw(); }, 1200);
   } else {
-    msgEl.textContent = "反応がない…。（ヒント：" + s.hint + "）";
+    msgEl.textContent = "反応がない……。FF14の現地で確かめてから、もう一度試してみよう！";
   }
 });
 
-render();
+draw();
 </script>
 </body>
 </html>
