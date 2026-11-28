@@ -1,474 +1,336 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>シリウス大灯台 — 影と光の記録</title>
-  <style>
-    :root {
-      --bg: #06080c;
-      --panel: #0c1017;
-      --panel-2: #131923;
-      --text: #e2e7ef;
-      --muted: #7f8b9d;
-      --accent: #56b4ff;
-      --border: rgba(255, 255, 255, 0.08);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: radial-gradient(circle at top, #0e141e 0%, var(--bg) 72%);
-      color: var(--text);
-      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 20px 14px 48px;
-      line-height: 1.8;
-    }
-    .app { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 14px; }
-    header.top-bar {
-      background: rgba(12, 16, 23, 0.9);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    .title-group h1 { font-size: 1.05rem; letter-spacing: 0.08em; }
-    .title-group p { font-size: 0.78rem; color: var(--muted); }
-    .scene-badge {
-      font-size: 0.75rem;
-      color: #a9c8e8;
-      background: rgba(86, 180, 255, 0.08);
-      border: 1px solid rgba(86, 180, 255, 0.22);
-      padding: 5px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .log { display: flex; flex-direction: column; gap: 12px; }
-    .msg {
-      border-radius: 14px;
-      padding: 14px 16px;
-      border: 1px solid var(--border);
-      animation: fadeIn 0.35s ease;
-    }
-    .msg.system { background: var(--panel); }
-    .msg.area {
-      background: rgba(86, 180, 255, 0.05);
-      border-color: rgba(86, 180, 255, 0.18);
-      font-size: 0.86rem;
-      color: #adc9e6;
-    }
-    .msg.player {
-      background: var(--panel-2);
-      border-color: rgba(255, 255, 255, 0.16);
-      align-self: flex-end;
-      max-width: 86%;
-    }
-    .msg.whisper {
-      background: rgba(255, 95, 95, 0.06);
-      border-color: rgba(255, 95, 95, 0.25);
-      color: #f3d6d6;
-    }
-    .msg-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; display: block; letter-spacing: 0.06em; }
-    .controls {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .choices { display: flex; flex-wrap: wrap; gap: 8px; }
-    button {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    button.primary {
-      background: rgba(86, 180, 255, 0.14);
-      border-color: rgba(86, 180, 255, 0.42);
-    }
-    button.danger-btn {
-      background: rgba(255, 95, 95, 0.14);
-      border-color: rgba(255, 95, 95, 0.45);
-      color: #ffe0e0;
-    }
-    .input-row { display: flex; gap: 8px; }
-    input[type="text"] {
-      flex: 1;
-      background: #070a0f;
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
-      outline: none;
-    }
-    .blackout-overlay {
-      position: fixed;
-      inset: 0;
-      background: #000000;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      opacity: 0;
-      transition: opacity 1.8s ease;
-      padding: 24px;
-      text-align: center;
-    }
-    .blackout-overlay.active { display: flex; opacity: 1; }
-    .eyes-wrap {
-      display: flex;
-      gap: 44px;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transition: opacity 2.6s ease, transform 2.4s ease;
-      transform: scale(0.96) translateX(0px);
-      margin-bottom: 36px;
-    }
-    .eyes-wrap.visible { opacity: 1; transform: scale(1) translateX(0px); }
-    .eyes-wrap.look-left { transform: scale(1.02) translateX(-10px); }
-    .eyes-wrap.look-right { transform: scale(1.02) translateX(10px); }
-    .eyes-wrap.fade-out { opacity: 0; transition: opacity 2.2s ease; }
-    .eye {
-      width: 58px;
-      height: 22px;
-      border-radius: 50% / 70%;
-      background: radial-gradient(ellipse at center, #ffffff 0%, #cceeff 45%, rgba(86, 180, 255, 0.25) 78%, transparent 100%);
-      box-shadow: 0 0 18px rgba(160, 225, 255, 0.85), 0 0 42px rgba(86, 180, 255, 0.45);
-      position: relative;
-      overflow: hidden;
-      transform-origin: center;
-      transition: transform 0.14s ease;
-    }
-    .eye.blink { transform: scaleY(0.06); }
-    .pupil {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 10px;
-      height: 16px;
-      background: #030508;
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-      transition: transform 0.45s ease;
-    }
-    .eyes-wrap.look-left .pupil { transform: translate(-88%, -50%); }
-    .eyes-wrap.look-right .pupil { transform: translate(-12%, -50%); }
-    .after-line {
-      font-size: 0.92rem;
-      letter-spacing: 0.16em;
-      color: rgba(230, 235, 242, 0.78);
-      opacity: 0;
-      transition: opacity 1.8s ease;
-      min-height: 1.6em;
-    }
-    .after-line.show { opacity: 1; }
-    .reset-subtle {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      z-index: 10000;
-      font-size: 0.75rem;
-      padding: 6px 11px;
-      opacity: 0.35;
-      display: none;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
-</head>
-<body>
-  <div class="app">
-    <header class="top-bar">
-      <div class="title-group">
-        <h1>シリウス大灯台 — 影と光の記録</h1>
-        <p>画面の景色と記録を見比べながら進んでください</p>
-      </div>
-      <div class="scene-badge" id="sceneBadge">第0幕 / 全5幕</div>
-    </header>
-    <main class="log" id="log"></main>
-    <section class="controls" id="controls"></section>
-  </div>
-  <div class="blackout-overlay" id="blackout">
-    <div class="eyes-wrap" id="eyesWrap" aria-hidden="true">
-      <div class="eye" id="eyeLeft"><div class="pupil"></div></div>
-      <div class="eye" id="eyeRight"><div class="pupil"></div></div>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALLAGAN TOME</title>
+<style>
+  body {
+    margin: 0;
+    background: #04070a;
+    color: #cde7e5;
+    font-family: monospace, sans-serif;
+    line-height: 1.9;
+  }
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 18px;
+  }
+  .tome-frame {
+    background: linear-gradient(180deg, #0b141a 0%, #05090d 100%);
+    border: 1px solid #1f4e56;
+    box-shadow: 0 0 26px rgba(45, 212, 191, 0.14);
+    border-radius: 16px;
+    padding: 22px;
+    min-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .boot-screen {
+    text-align: center;
+    padding: 76px 10px;
+    cursor: pointer;
+  }
+  .boot-title {
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    color: #5eead4;
+    opacity: 0.65;
+    margin-bottom: 18px;
+  }
+  .boot-tap {
+    font-size: 16px;
+    color: #ecfeff;
+    animation: pulse 2.2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+  }.content-box {
+    display: none;
+    opacity: 0;
+    transition: opacity 1.4s ease;
+  }
+  .content-box.visible {
+    opacity: 1;
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: #5eead4;
+    border-bottom: 1px solid #163840;
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+  }
+  .scene-text {
+    white-space: pre-line;
+    color: #cbd5e1;
+    font-size: 15px;
+    margin-bottom: 18px;
+  }
+  .whisper-box {
+    white-space: pre-line;
+    color: #fda4af;
+    background: rgba(127, 29, 29, 0.15);
+    border-left: 2px solid #fb7185;
+    padding: 13px 15px;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    font-style: italic;
+  }
+  .tap-area {
+    cursor: pointer;
+  }
+  .tap-note {
+    margin-top: 16px;
+    font-size: 12px;
+    color: #5eead4;
+    opacity: 0.8;
+  }
+  input, button {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin-top: 12px;
+    border-radius: 10px;
+    font-size: 15px;
+  }
+  input {
+    border: 1px solid #25636e;
+    background: #05080b;
+    color: #e0f2fe;
+  }
+  button {
+    border: 1px solid #2dd4bf;
+    background: #0f2930;
+    color: #ccfbf1;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  button:active { opacity: 0.75; }
+  .msg {
+    margin-top: 12px;
+    min-height: 24px;
+    color: #fda4af;
+    font-size: 14px;
+  }
+</style>
+</head><body>
+<div class="wrap">
+  <div class="tome-frame">
+    <div id="boot-screen" class="boot-screen">
+      <div class="boot-title">ANCIENT TOMESTONE // STANDBY</div>
+      <div class="boot-tap">画面をタップして起動する</div>
     </div>
-    <div class="after-line" id="afterLine"></div>
+
+    <div id="content-box" class="content-box">
+      <div>
+        <div class="top-bar">
+          <span>TOMESTONE // LINK-ACTIVE</span>
+          <span id="status-tag">SIGNAL</span>
+        </div>
+        <div id="tap-zone" class="tap-area">
+          <div id="scene-text" class="scene-text"></div>
+          <div id="whisper-text" class="whisper-box"></div>
+          <div id="tap-guide" class="tap-note">※画面をタップして先へ進む</div>
+        </div>
+      </div>
+
+      <div id="input-area" style="display:none;">
+        <input id="answer-input" type="text" placeholder="ひらがなで入力してね" autocomplete="off">
+        <button id="submit-btn">トームストーンに送信</button>
+        <div id="feedback" class="msg"></div>
+      </div>
+    </div>
   </div>
-  <button class="reset-subtle" id="resetBtn" onclick="location.reload()">最初からやり直す</button>
-  <script>
-    const logEl = document.getElementById("log");
-    const controlsEl = document.getElementById("controls");
-    const badgeEl = document.getElementById("sceneBadge");
+</div>
 
-    function addMessage(text, type = "system", label = null) {
-      const div = document.createElement("div");
-      div.className = `msg ${type}`;
-      if (label) {
-        const span = document.createElement("span");
-        span.className = "msg-label";
-        span.textContent = label;
-        div.appendChild(span);
-      }
-      const p = document.createElement("p");
-      p.textContent = text;
-      div.appendChild(p);
-      logEl.appendChild(div);
-      div.scrollIntoView({ behavior: "smooth", block: "end" });
+<script>
+const scenes = [
+  {
+    tag: "PLAZA",
+    scene: "リムサ・ロミンサのエーテライトプラザ。人々の足音やざわめきが行き交う広場の片隅で、黒ずんだトームストーンが転がっているのを拾い上げた。",
+    whisper: "「……拾ったな。さっきから、おまえの後ろを歩いている足音に気づいているか？」",
+    type: "tap"
+  },
+  {
+    tag: "LOWER DECKS",
+    scene: "都市内エーテライトの『漁師ギルド前（双剣士ギルド）』からすぐのところにある、下層甲板の桟橋へ足を向ける。潮の匂いと波の揺れが近づいてくる。",
+    whisper: "「静かに歩けよ。……気配が、おまえの歩幅に合わせてついてきている」",
+    type: "tap"
+  },
+  {
+    tag: "PIER",
+    scene: "下層甲板の桟橋に立つ。波が板を叩く音と、薄暗い水面の揺らぎ。近くには人の気配もあるが、どこか視線が噛み合わない。",
+    whisper: "「桟橋の方を見てみろ、何が見える。……ひらがなで教えてみろよ」",
+    type: "input",
+    answers: ["ふね", "こぶね", "せんどう", "れれなす"],
+    wrong: "「……そんなものじゃない。ちゃんと桟橋の方を見て、見えたものをひらがなで言ってみろ」",
+    afterText: "「……そうか、それが見えたか。水面の向こうで、何かが顔を上げた……」"
+  },
+  {
+    tag: "EMOTE CHECK // 1",
+    scene: "桟橋で立ち止まり、周囲を見回してみよう（/lookout）。\n見回したあと、本当に周りを確認したかどうかをトームストーンに伝えてみよう（『みた』や『はい』など）。",
+    whisper: "「……本当に周りを見たのか？ 死角から誰か見てるんじゃないか？\nちゃんと見回したなら、ひらがなで白状してみろ……」",
+    type: "input",
+    answers: ["みた", "みまわした", "はい", "した"],
+    wrong: "「……ごまかすなよ。本当に周囲を見回したのか？ 見たなら『みた』か『はい』と打ってみろ……」",
+    afterText: "「……ふうん、見回したのか。なら、おまえのすぐそばにいる『それ』にも気づいたはずだな……」"
+  },
+  {
+    tag: "SHADOW",
+    scene: "灯りと水面に照らされて、足元の何かがゆらりと形を変える。",
+    whisper: "「光と、おまえのあいだに挟まれて、動けば伸び、止まれば消える。\n声もなく、おまえの後ろに寄り添う『それ』を、ひらがな二文字で呼んでみろ」",
+    type: "input",
+    answers: ["かげ"],
+    wrong: "「……違う。光が当たれば必ずそこにいるはずだ。ひらがな二文字で呼んでみろ」",
+    afterText: "「……呼びやがったな。足元のそれが、おまえより少しだけ遅れて動いた……」"
+  },
+  {
+    tag: "TO ALEPORT",
+    scene: "桟橋の空気は冷たく張りつめている。すぐそばにいる船頭レレナスに話しかけ、選択肢の一番上にある『エールポート』へ船を出そう。",
+    whisper: "「……影を呼んだな。ここはまだ人の匂いがする。エールポートへ船を出せ……」",
+    type: "tap"
+  },
+  {
+    tag: "ALEPORT",
+    scene: "エールポートに降り立つ。船を降りて割とすぐの場所に船頭がいる。近くから、影を纏った男がいるのを感じる。",
+    whisper: "「……そいつに話しかけてみろ。幻影諸島行きの船を出してるのか、聞いてみろよ……」",
+    type: "input",
+    answers: ["はなしかけた", "かけた", "はい", "きいた", "しった"],
+    wrong: "「……まだ話しかけていないのか？ 影を纏った男に話しかけてから教えろ……」",
+    afterText: "「……ほう、幻影諸島行きの船を出してるのか。おまえの『かげ』も、その名前にざわめいている……」"
+  },
+  {
+    tag: "PHANTOM ISLES",
+    scene: "船に揺られて幻影諸島に降り立つ。湿った潮風と静けさの中、周囲を見回してみよう。何が見えるか、ひらがなで入力してみよう。",
+    whisper: "「……着いたな。周りを見てみろ、何が見える。……ひらがなで言ってみろ」",
+    type: "input",
+    answers: ["しりうす", "だいとうだい", "とうだい", "しりうすだいとうだい", "ぷらづもいど", "ぷらずもいど", "たま", "ひかり"],
+    wrong: "「……よく見ろ。そこにそびえるものや、揺れる光が見えるはずだ。ひらがなで教えてみろ」",
+    afterText: "「……それが目に入ったか。光のそばほど、おまえの『かげ』は濃く伸びる……」"
+  },
+  {
+    tag: "EMOTE CHECK // 2",
+    scene: "幻影諸島で立ち止まり、祈りを捧げてみよう（/pray）。\n祈ったあと、本当に祈ったかどうかを伝えてみよう（『いのった』や『はい』など）。",
+    whisper: "「……本当に祈ったのか？ 誰に祈っているつもりだ？\n祈ったなら、ひらがなで教えてみろ……」",
+    type: "input",
+    answers: ["いのった", "はい", "した"],
+    wrong: "「……ごまかすなよ。本当に祈ったのか？ 祈ったなら『いのった』か『はい』と打ってみろ……」",
+    afterText: "「……祈っても、後ろの気配は消えないな。むしろ、すぐそこまで近づいている……」"
+  },
+  {
+    tag: "LIGHT & SHADOW",
+    scene: "大灯台の光が海面を照らすほど、足元の影が長く伸びていく。前へ進む自分の歩幅に、何かが重なりかけている。",
+    whisper: "「光が照らすほど、影は遅れてついてくる。\n前へ進むおまえより、いつもワンテンポ遅れて寄り添う『順番』を表す言葉を、ひらがな二文字で言ってみろ」",
+    type: "input",
+    answers: ["あと"],
+    wrong: "「……違う。先に行くのか、それとも『あと』からついてくるのか。ひらがな二文字だ」",
+    afterText: "「……『あと』からついてくるもの。おまえが歩けば、そいつも『あと』から歩く……」"
+  },
+  {
+    tag: "CONTINUE",
+    scene: "幻影諸島の風に混ざって、自分の影がわずかに揺れた気がした。",
+    whisper: "「……『かげ』が、『あと』からついてくる。次は何をするのか、もうわかっているだろう？」",
+    type: "end"
+  }
+];
+
+let pos = 0;
+let waitingNextTap = false;
+
+const bootEl = document.getElementById("boot-screen");
+const boxEl = document.getElementById("content-box");
+const tagEl = document.getElementById("status-tag");
+const sceneEl = document.getElementById("scene-text");
+const whisperEl = document.getElementById("whisper-text");
+const tapZoneEl = document.getElementById("tap-zone");
+const guideEl = document.getElementById("tap-guide");
+const areaEl = document.getElementById("input-area");
+const inputEl = document.getElementById("answer-input");
+const btnEl = document.getElementById("submit-btn");
+const msgEl = document.getElementById("feedback");
+
+function showScene() {
+  const s = scenes[pos];
+  waitingNextTap = false;
+  boxEl.classList.remove("visible");
+
+  setTimeout(() => {
+    tagEl.textContent = s.tag;
+    sceneEl.textContent = s.scene;
+    whisperEl.textContent = s.whisper;
+    whisperEl.style.display = s.whisper ? "block" : "none";
+    msgEl.textContent = "";
+    inputEl.value = "";
+
+    if (s.type === "tap") {
+      guideEl.textContent = "※画面をタップして先へ進む";
+      guideEl.style.display = "block";
+      areaEl.style.display = "none";
+    } else if (s.type === "input") {
+      guideEl.style.display = "none";
+      areaEl.style.display = "block";
+    } else {
+      guideEl.style.display = "none";
+      areaEl.style.display = "none";
     }
 
-    function setControls(renderFn) {
-      controlsEl.innerHTML = "";
-      renderFn(controlsEl);
-    }
+    requestAnimationFrame(() => {
+      boxEl.classList.add("visible");
+    });
+  }, 220);
+}
 
-    // 第0幕：リムサ・ロミンサ〜船頭・幻影諸島からの引き込み
-    function startAct0() {
-      badgeEl.textContent = "第0幕 / 全5幕";
-      addMessage("【導入】リムサ・ロミンサ〜港の気配〜船頭と幻影諸島", "area");
-      addMessage("リムサ・ロミンサの潮風とざわめきのなかに、どこか別の場所へ誘うような冷たい気配が混じっている。ふと足元を見ると、自分の影がわずかに歪んで見えた。", "system", "記録");
-      addMessage("影を纏う船頭や、幻影諸島の気配に惹かれるように歩き出すと、気づけば元の航路から引き離され、シリウス大灯台の影が目の前に迫っていた。", "system", "記録");
-      setControls((box) => {
-        const choices = document.createElement("div");
-        choices.className = "choices";
-        const options = [
-          { label: "灯台の光を目指して近づく", reply: "道標のように見える光に惹かれるのは、引き入れられる者にとって自然なことだ。" },
-          { label: "引き返す場所を探す", reply: "振り返ったときには、もう船着場の気配は遠ざかっていた。" }
-        ];
-        options.forEach((opt) => {
-          const btn = document.createElement("button");
-          btn.textContent = opt.label;
-          btn.onclick = () => {
-            addMessage(opt.label, "player");
-            addMessage(opt.reply, "whisper", "記録");
-            setControls((b2) => {
-              const nextBtn = document.createElement("button");
-              nextBtn.className = "primary";
-              nextBtn.textContent = "シリウス大灯台の水路へ入る";
-              nextBtn.onclick = startAct1;
-              b2.appendChild(nextBtn);
-            });
-          };
-          choices.appendChild(btn);
-        });
-        box.appendChild(choices);
-      });
-    }
+function advanceScene() {
+  if (pos < scenes.length - 1) {
+    pos++;
+    showScene();
+  }
+}
 
-    // 第1幕：水路と遅れてくる気配
-    function startAct1() {
-      badgeEl.textContent = "第1幕 / 全5幕";
-      addMessage("【探索地点】灯台の入口〜一直線の水路〜突き当たり〜右へ曲がる道", "area");
-      addMessage("足首ほどの水面を歩いていく。足音が止まったはずなのに、水面の波紋だけがわずかに遅れて揺れているように見える。", "system", "記録");
-      addMessage("突き当たりを右へ曲がったとき、後ろの気配はどうだっただろうか。画面の向こうだけでなく、いま座っている場所の後ろの空気も、少しだけ確認してみてほしい。", "system", "記録");
-      setControls((box) => {
-        const choices = document.createElement("div");
-        choices.className = "choices";
-        const options = [
-          { label: "後ろを確認した（何もなかった）", reply: "……そうか。何も見えなかったのなら、それでいい。……本当に、さっきと同じだっただろうか。" },
-          { label: "後ろを確認した（何か気配がした）", reply: "……やはり何かいたのだな。だが、見えたものが『いまのあなた』であるとは限らない。" },
-          { label: "確認しない", reply: "見ないふりをしても、後ろにあるものは消えない。……むしろ、気づいていないほうが近づきやすい。" }
-        ];
-        options.forEach((opt) => {
-          const btn = document.createElement("button");
-          btn.textContent = opt.label;
-          btn.onclick = () => {
-            addMessage(opt.label, "player");
-            addMessage(opt.reply, "whisper", "記録");
-            setControls((b2) => {
-              const nextBtn = document.createElement("button");
-              nextBtn.className = "primary";
-              nextBtn.textContent = "エーテルポンプ室へ進む";
-              nextBtn.onclick = startAct2;
-              b2.appendChild(nextBtn);
-            });
-          };
-          choices.appendChild(btn);
-        });
-        box.appendChild(choices);
-      });
-    }
-    function startAct2() {
-      badgeEl.textContent = "第2幕 / 全5幕";
-      addMessage("【探索地点】エーテルポンプ室〜階段〜崩れた灯台内〜大広間（前半）", "area");
-      addMessage("青白く光る巨大なポンプの前に出た。何かを引き上げるような低い唸りが響いている。……後ろの『影』は、あの青い光に引き寄せられていないだろうか。", "system", "記録");
-      addMessage("階段を登り、崩れた灯台を抜けて広い大広間に出た。開けた場所ほど、自分の後ろに伸びる影の形をごまかしきれなくなる。", "system", "記録");
-      setControls((box) => {
-        const hint = document.createElement("p");
-        hint.style.fontSize = "0.82rem";
-        hint.style.color = "var(--muted)";
-        hint.textContent = "画面のキャラクターや足元・後ろを見て、いま感じた気配や行動を入力してください（例：ついてきている、薄れてきた、振り返る など）。";
-        const row = document.createElement("div");
-        row.className = "input-row";
-        const input = document.createElement("input");
-        input.type = "text";
-        input.placeholder = "気配や行動を入力...";
-        const send = document.createElement("button");
-        send.className = "primary";
-        send.textContent = "送信する";
-        const submit = () => {
-          const val = input.value.trim() || "（画面の後ろを見つめている）";
-          addMessage(val, "player");
-          addMessage("そう見えているのか。だが、この灯台はもともと船頭や幻影諸島に引き入れられた場所。ただの迷い道ではない。", "system", "記録");
-          setControls((b2) => {
-            const nextBtn = document.createElement("button");
-            nextBtn.className = "primary";
-            nextBtn.textContent = "光る結晶と上の階段へ進む";
-            nextBtn.onclick = startAct3;
-            b2.appendChild(nextBtn);
-          });
-        };
-        send.onclick = submit;
-        input.onkeydown = (e) => { if (e.key === "Enter") submit(); };
-        row.appendChild(input);
-        row.appendChild(send);
-        box.appendChild(hint);
-        box.appendChild(row);
-      });
-    }
+bootEl.addEventListener("click", () => {
+  bootEl.style.display = "none";
+  boxEl.style.display = "block";
+  showScene();
+});
 
-    function startAct3() {
-      badgeEl.textContent = "第3幕 / 全5幕";
-      addMessage("【探索地点】光る結晶〜左の崩れた階段〜強い照明〜分かれ道（右へ）〜青い光る塔", "area");
-      addMessage("結晶の光が強く照らしている。……それなのに、強い光のそばで、後ろの『影』が少しずつ力を失い、薄れていっているように見えないだろうか。", "system", "記録");
-      addMessage("行き止まりだと思った先から、左の崩れた箇所を経て階段へとつながっている。途中の強い照明や、上部の分かれ道（左は行き止まり、右へ進む道）を越えると、崩れた外壁の向こうに青い光る塔が見える。", "system", "記録");
-      addMessage("『光が強まるほど、影は消えていく』——そう思えてきたはずだ。画面の中だけを見ていれば、もう大丈夫な気がしてくる。", "system", "記録");
-      setControls((box) => {
-        const choices = document.createElement("div");
-        choices.className = "choices";
-        const opts = [
-          { label: "光に近づけば逃げ切れる気がする", reply: "……そう思わせてくれるのが、この灯台の巧妙なところだ。" },
-          { label: "まだ油断できない", reply: "警戒しているのか。……だが、光に目がくらむと、足元の変化には気づきにくくなる。" }
-        ];
-        opts.forEach((o) => {
-          const btn = document.createElement("button");
-          btn.textContent = o.label;
-          btn.onclick = () => {
-            addMessage(o.label, "player");
-            addMessage(o.reply, "system", "記録");
-            setControls((b2) => {
-              const nextBtn = document.createElement("button");
-              nextBtn.className = "primary";
-              nextBtn.textContent = "さらに階段を登り、てっぺんの大広間へ";
-              nextBtn.onclick = startAct4;
-              b2.appendChild(nextBtn);
-            });
-          };
-          choices.appendChild(btn);
-        });
-        box.appendChild(choices);
-      });
-    }
+tapZoneEl.addEventListener("click", () => {
+  if (waitingNextTap) {
+    advanceScene();
+    return;
+  }
+  if (scenes[pos].type === "tap") {
+    advanceScene();
+  }
+});
 
-    function startAct4() {
-      badgeEl.textContent = "第4幕 / 全5幕";
-      addMessage("【探索地点】登りきった先の大広間〜続く階段〜巨大な光と配管〜てっぺんの大広間", "area");
-      addMessage("ついに、てっぺんの大広間まで登りきった。左右にそびえる柱と眩しい結晶、中央の青い光。ここまで来れば、影などどこにも残っていないように見える。", "system", "記録");
-      addMessage("『助かった』『これで終わる』——そう思っただろう。息をついた、その瞬間。", "system", "記録");
-      setControls((box) => {
-        const hint = document.createElement("p");
-        hint.style.fontSize = "0.82rem";
-        hint.style.color = "var(--muted)";
-        hint.textContent = "いまの気持ちや最後の言葉・エモートを入力してください（例：助かった、終わり、ありがとう など）。";
-        const row = document.createElement("div");
-        row.className = "input-row";
-        const input = document.createElement("input");
-        input.type = "text";
-        input.placeholder = "最後の言葉やエモートを入力...";
-        const send = document.createElement("button");
-        send.className = "primary";
-        send.textContent = "光と向き合う";
-        const submit = () => {
-          const val = input.value.trim() || "助かった";
-          addMessage(val, "player");
-          startAct5();
-        };
-        send.onclick = submit;
-        input.onkeydown = (e) => { if (e.key === "Enter") submit(); };
-        row.appendChild(input);
-        row.appendChild(send);
-        box.appendChild(hint);
-        box.appendChild(row);
-      });
-    }
-    function startAct5() {
-      badgeEl.textContent = "第5幕 / 全5幕";
-      addMessage("……本当に、影が光に負けて弱まったと思っているのか？", "whisper", "記録");
-      addMessage("違う。船頭も、幻影諸島も、このシリウス大灯台も、あなたをここまで引き入れるために『そう見せていた』だけだ。影が弱まったのではない。役割が逆転したのだ。", "whisper", "記録");
-      addMessage("いま光の中に立っている『あなた』は、灯台に囚われて置き去りにされた『影』のほうだ。本来のあなたは、もう……", "whisper", "記録");
-      addMessage("……画面の中の出来事だと思っていたのだろう。いま、あなたの後ろはどうなっている？部屋の中でも、光がある場所には必ず影ができる。", "whisper", "現実");
-      addMessage("さあ、本当に後ろを確認してみてほしい。……振り返ったとき、そこに立っていたのは、どちらだっただろうか。", "whisper", "現実");
-      setControls((box) => {
-        const btn = document.createElement("button");
-        btn.className = "danger-btn";
-        btn.textContent = "後ろを確認した";
-        btn.onclick = () => {
-          addMessage("後ろを確認した", "player");
-          addMessage("……遅かったな。もう、ずっと前から後ろにいたのだから。", "whisper", "記録");
-          setTimeout(triggerBlackoutEyes, 1400);
-        };
-        box.appendChild(btn);
-      });
-    }
+boxEl.addEventListener("click", (e) => {
+  if (waitingNextTap && !e.target.closest("input, button")) {
+    advanceScene();
+  }
+});
 
-    function triggerBlackoutEyes() {
-      const overlay = document.getElementById("blackout");
-      const eyesWrap = document.getElementById("eyesWrap");
-      const eyeL = document.getElementById("eyeLeft");
-      const eyeR = document.getElementById("eyeRight");
-      const afterLine = document.getElementById("afterLine");
-      const resetBtn = document.getElementById("resetBtn");
-
-      overlay.classList.add("active");
-
-      setTimeout(() => {
-        eyesWrap.classList.add("visible");
-      }, 1800);
-
-      const blinkOnce = () => {
-        eyeL.classList.add("blink");
-        eyeR.classList.add("blink");
-        setTimeout(() => {
-          eyeL.classList.remove("blink");
-          eyeR.classList.remove("blink");
-        }, 160);
-      };
-
-      setTimeout(blinkOnce, 4600);
-      setTimeout(() => { eyesWrap.classList.add("look-left"); }, 5400);
-      setTimeout(() => {
-        eyesWrap.classList.remove("look-left");
-        eyesWrap.classList.add("look-right");
-      }, 6700);
-      setTimeout(() => {
-        eyesWrap.classList.remove("look-right");
-        blinkOnce();
-      }, 8000);
-
-      setTimeout(() => { eyesWrap.classList.add("fade-out"); }, 9400);
-      setTimeout(() => {
-        afterLine.textContent = "……いま、目が合った？";
-        afterLine.classList.add("show");
-      }, 11200);
-      setTimeout(() => { resetBtn.style.display = "block"; }, 13500);
-    }
-
-    startAct0();
-  </script>
+btnEl.addEventListener("click", () => {
+  const s = scenes[pos];
+  if (s.type !== "input" || waitingNextTap) return;
+  const val = inputEl.value.trim();
+  if (s.answers.includes(val)) {
+    msgEl.textContent = "";
+    whisperEl.textContent = s.afterText;
+    whisperEl.style.display = "block";
+    areaEl.style.display = "none";
+    guideEl.textContent = "※メッセージをタップして次の画面へ進む";
+    guideEl.style.display = "block";
+    waitingNextTap = true;
+  } else {
+    msgEl.textContent = s.wrong;
+  }
+});
+</script>
 </body>
 </html>
