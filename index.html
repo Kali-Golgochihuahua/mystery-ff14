@@ -7,10 +7,10 @@
 <style>
   body {
     margin: 0;
-    background: #06090d;
+    background: #04070a;
     color: #cde7e5;
     font-family: monospace, sans-serif;
-    line-height: 1.75;
+    line-height: 1.8;
   }
   .wrap {
     max-width: 640px;
@@ -18,11 +18,44 @@
     padding: 18px;
   }
   .tome-frame {
-    background: linear-gradient(180deg, #0b141a 0%, #070c10 100%);
+    background: linear-gradient(180deg, #0b141a 0%, #060b0f 100%);
     border: 1px solid #1f4e56;
-    box-shadow: 0 0 24px rgba(34, 211, 238, 0.12);
+    box-shadow: 0 0 26px rgba(45, 212, 191, 0.14);
     border-radius: 16px;
-    padding: 20px;
+    padding: 22px;
+    min-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .boot-screen {
+    text-align: center;
+    padding: 70px 10px;
+    cursor: pointer;
+  }
+  .boot-title {
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    color: #5eead4;
+    opacity: 0.65;
+    margin-bottom: 18px;
+  }
+  .boot-tap {
+    font-size: 16px;
+    color: #ecfeff;
+    animation: pulse 2.2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+  }
+  .content-box {
+    display: none;
+    opacity: 0;
+    transition: opacity 1.4s ease;
+  }
+  .content-box.visible {
+    opacity: 1;
   }
   .top-bar {
     display: flex;
@@ -32,23 +65,30 @@
     color: #5eead4;
     border-bottom: 1px solid #163840;
     padding-bottom: 10px;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
   }
   h1 {
     font-size: 19px;
-    margin: 0 0 12px;
+    margin: 0 0 14px;
     color: #ecfeff;
   }
   .log {
     white-space: pre-line;
-    color: #cbd5e1;
+    color: #d8e6ea;
     font-size: 15px;
+    cursor: pointer;
+  }
+  .tap-note {
+    margin-top: 14px;
+    font-size: 12px;
+    color: #5eead4;
+    opacity: 0.8;
   }
   input, button {
     width: 100%;
     box-sizing: border-box;
     padding: 12px;
-    margin-top: 10px;
+    margin-top: 12px;
     border-radius: 10px;
     font-size: 15px;
   }
@@ -64,11 +104,7 @@
     font-weight: bold;
     cursor: pointer;
   }
-  button.hint {
-    background: #141923;
-    border-color: #475569;
-    color: #cbd5e1;
-  }
+  button:active { opacity: 0.75; }
   .msg {
     margin-top: 12px;
     min-height: 24px;
@@ -80,92 +116,132 @@
 <body>
 <div class="wrap">
   <div class="tome-frame">
-    <div class="top-bar">
-      <span>TOMESTONE // LINK-ACTIVE</span>
-      <span id="phase-label">PROLOGUE</span>
+    <div id="boot-screen" class="boot-screen">
+      <div class="boot-title">ANCIENT TOMESTONE // STANDBY</div>
+      <div class="boot-tap">画面をタップして起動する</div>
     </div>
-    <h1 id="stage-title">読み込み中...</h1>
-    <div id="stage-text" class="log"></div>
-    <input id="answer-input" type="text" placeholder="ひらがなで入力してね" autocomplete="off">
-    <button id="submit-btn">トームストーンに送信</button>
-    <button id="hint-btn" class="hint">FF14内の探索ヒントを見る</button>
-    <div id="feedback" class="msg"></div>
+
+    <div id="content-box" class="content-box">
+      <div>
+        <div class="top-bar">
+          <span>TOMESTONE // LINK-ACTIVE</span>
+          <span id="phase-label">PROLOGUE</span>
+        </div>
+        <h1 id="stage-title"></h1>
+        <div id="stage-text" class="log"></div>
+        <div id="tap-guide" class="tap-note">※メッセージをタップして次へ進もう</div>
+      </div>
+
+      <div id="input-area" style="display:none;">
+        <input id="answer-input" type="text" placeholder="ひらがなで入力してね" autocomplete="off">
+        <button id="submit-btn">トームストーンに送信</button>
+        <div id="feedback" class="msg"></div>
+      </div>
+    </div>
   </div>
 </div>
+
 <script>
-const steps = [
+const scenes = [
   {
     phase: "START // PLAZA",
     title: "拾い上げたトームストーン",
-    text: "リムサ・ロミンサのエーテライトプラザ（広場）で、冷たいトームストーンを拾い上げた。\n画面が淡く光り、誰かの記録が浮かび上がる。\n\n「……拾ったな。さっきから、おまえの後ろを歩いている足音に気づいているか？」\n\n都市内エーテライトの『漁師ギルド前（双剣士ギルド）』からすぐのところにある、下層甲板の桟橋へ向かえ。\nそこには小舟と倉庫があり、船頭レレナスや倉庫番ロンヴルドの姿も見えるはずだ。",
-    answers: ["いく", "ゆく", "むかう", "わかった", "ok", "ＯＫ"],
-    hint: "まずはエーテライトプラザから、漁師ギルド前（双剣士ギルド）近くの「下層甲板」の桟橋へ向かおう！準備ができたら「いく」や「わかった」と入力して次へ進もう。",
-    success: "トームストーンが微かに震えた。潮騒の向こうから、何かがついてくる……"
+    text: "リムサ・ロミンサのエーテライトプラザ（広場）で、冷たいトームストーンを拾い上げた。\n\nうっすらと光る画面の奥から、誰かの声が滲み出てくる。\n「……拾ったな。さっきから、おまえの後ろを歩いている足音に気づいているか？」",
+    type: "tap"
   },
   {
-    phase: "ACT 1-A // PIER",
-    title: "第1幕：桟橋で見えるもの",
-    text: "下層甲板の桟橋に着いた。\n近くには小舟と倉庫があり、船頭レレナスや倉庫番ロンヴルドの姿も見える。\n\nこの場所で目に入るものを、ひらがなで入力してトームストーンの反応を確かめよう。",
+    phase: "MOVE // LOWER DECKS",
+    title: "潮騒の向こうへ",
+    text: "都市内エーテライトの『漁師ギルド前（双剣士ギルド）』からすぐのところにある、下層甲板の桟橋へ向かえ。\n\nそこには小舟や倉庫があり、船頭レレナスや倉庫番ロンヴルドの姿も見えるはずだ。\n\n目的地にたどり着いたら、目の前に見えるものをひらがなで入力して知らせろ。",
+    type: "input",
     answers: ["こぶね", "そうこ"],
-    hint: "桟橋のそばにある「こぶね」か「そうこ」を、ひらがなで入力してみてな。",
+    wrong: "まだ見えたものが噛み合っていないようだ。桟橋のそばにある「こぶね」か「そうこ」を、ひらがなで入力してみてな。",
     success: "見えたものが重なった瞬間、水面の揺れがふっと止まる……"
   },
   {
-    phase: "ACT 1-B // LOOKOUT",
+    phase: "ACT 1 // LOOKOUT",
     title: "第1幕：足元に伸びる気配",
-    text: "小舟と倉庫のそばで立ち止まり、周囲を見回してみよう（/lookout）。\nレレナスもロンヴルドも気づいていないのに、足元に黒い形が伸びている。\n\n次の文字の並びから、『1文字目』と『2文字目』を順番に拾ってできる言葉を唱えよ。\n\nか ・ げ ・ ろ ・ う",
+    text: "下層甲板の桟橋に着いたな。\n\n小舟と倉庫のそばで立ち止まり、周囲を見回してみよう（/lookout）。\nレレナスもロンヴルドも気づいていないのに、足元に黒い形が伸びている。\n\n『か・げ・ろ・う』の最初の2文字を順番に繋いだ言葉を唱えよ。",
+    type: "input",
     answers: ["かげ"],
-    hint: "「か・げ・ろ・う」の1文字目「か」と、2文字目「げ」を続けて読んでみよう！",
+    wrong: "気配が揺れている……。「か・げ・ろ・う」の1文字目「か」と2文字目「げ」を続けて読んでみよう。",
     success: "「かげ」と唱えた瞬間、足元の黒い形がわずかに震えた気がした……。"
   },
   {
     phase: "ACT 1 CLEAR",
     title: "第1幕 完了：消えない気配",
-    text: "桟橋の気配は静まったように見えた。\nけれど、トームストーンの画面には新しい文字が刻まれている。\n\n「……影を呼んだな。次は、人の気配が遠のく場所へ来い」\n\nひでちゃん、第1幕クリアやで！この調子で第2幕（フィールド）も一緒に作っていこうな〜！",
-    answers: null
+    text: "桟橋の気配は静まったように見えた。\n\nけれど、トームストーンの画面には新しい文字が刻まれている。\n「……影を呼んだな。次は、人の気配が遠のく場所へ来い」\n\nひでちゃん、第1幕クリアやで！この調子で次の展開も一緒に作っていこうな〜！",
+    type: "end"
   }
 ];
 
-let idx = 0;
+let pos = 0;
+const bootEl = document.getElementById("boot-screen");
+const boxEl = document.getElementById("content-box");
 const phaseEl = document.getElementById("phase-label");
 const titleEl = document.getElementById("stage-title");
 const textEl = document.getElementById("stage-text");
+const guideEl = document.getElementById("tap-guide");
+const areaEl = document.getElementById("input-area");
 const inputEl = document.getElementById("answer-input");
 const btnEl = document.getElementById("submit-btn");
-const hintBtnEl = document.getElementById("hint-btn");
 const msgEl = document.getElementById("feedback");
 
-function draw() {
-  const s = steps[idx];
-  phaseEl.textContent = s.phase;
-  titleEl.textContent = s.title;
-  textEl.textContent = s.text;
-  msgEl.textContent = "";
-  inputEl.value = "";
-  const done = !s.answers;
-  inputEl.style.display = done ? "none" : "block";
-  btnEl.style.display = done ? "none" : "block";
-  hintBtnEl.style.display = done ? "none" : "block";
+function showScene() {
+  const s = scenes[pos];
+  boxEl.classList.remove("visible");
+
+  setTimeout(() => {
+    phaseEl.textContent = s.phase;
+    titleEl.textContent = s.title;
+    textEl.textContent = s.text;
+    msgEl.textContent = "";
+    inputEl.value = "";
+
+    if (s.type === "tap") {
+      guideEl.style.display = "block";
+      areaEl.style.display = "none";
+    } else if (s.type === "input") {
+      guideEl.style.display = "none";
+      areaEl.style.display = "block";
+    } else {
+      guideEl.style.display = "none";
+      areaEl.style.display = "none";
+    }
+
+    requestAnimationFrame(() => {
+      boxEl.classList.add("visible");
+    });
+  }, 220);
 }
 
-hintBtnEl.addEventListener("click", () => {
-  const s = steps[idx];
-  if (s.hint) msgEl.textContent = s.hint;
+bootEl.addEventListener("click", () => {
+  bootEl.style.display = "none";
+  boxEl.style.display = "block";
+  showScene();
 });
 
-btnEl.addEventListener("click", () => {
-  const s = steps[idx];
-  if (!s.answers) return;
-  const val = inputEl.value.trim().toLowerCase();
-  if (s.answers.includes(val)) {
-    msgEl.textContent = s.success;
-    setTimeout(() => { idx++; draw(); }, 1200);
-  } else {
-    msgEl.textContent = "反応がない……。FF14の現地で確かめてから、もう一度試してみよう！";
+textEl.addEventListener("click", () => {
+  if (scenes[pos].type === "tap") {
+    pos++;
+    showScene();
   }
 });
 
-draw();
+btnEl.addEventListener("click", () => {
+  const s = scenes[pos];
+  if (s.type !== "input") return;
+  const val = inputEl.value.trim().toLowerCase();
+  if (s.answers.includes(val)) {
+    msgEl.textContent = s.success;
+    setTimeout(() => {
+      pos++;
+      showScene();
+    }, 1200);
+  } else {
+    msgEl.textContent = s.wrong;
+  }
+});
 </script>
 </body>
 </html>
