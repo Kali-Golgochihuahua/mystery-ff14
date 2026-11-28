@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ALLAGAN TOME // 残響</title>
+<title>ALLAGAN TOME</title>
 <style>
   body {
     margin: 0;
     background: #04070a;
     color: #cde7e5;
     font-family: monospace, sans-serif;
-    line-height: 1.85;
+    line-height: 1.9;
   }
   .wrap {
     max-width: 640px;
@@ -30,7 +30,7 @@
   }
   .boot-screen {
     text-align: center;
-    padding: 72px 10px;
+    padding: 76px 10px;
     cursor: pointer;
   }
   .boot-title {
@@ -65,25 +65,20 @@
     color: #5eead4;
     border-bottom: 1px solid #163840;
     padding-bottom: 10px;
-    margin-bottom: 16px;
-  }
-  h1 {
-    font-size: 19px;
-    margin: 0 0 14px;
-    color: #ecfeff;
+    margin-bottom: 18px;
   }
   .scene-text {
     white-space: pre-line;
     color: #cbd5e1;
     font-size: 15px;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
   }
   .whisper-box {
     white-space: pre-line;
     color: #fda4af;
-    background: rgba(127, 29, 29, 0.14);
+    background: rgba(127, 29, 29, 0.15);
     border-left: 2px solid #fb7185;
-    padding: 12px 14px;
+    padding: 13px 15px;
     border-radius: 0 8px 8px 0;
     font-size: 14px;
     font-style: italic;
@@ -92,7 +87,7 @@
     cursor: pointer;
   }
   .tap-note {
-    margin-top: 14px;
+    margin-top: 16px;
     font-size: 12px;
     color: #5eead4;
     opacity: 0.8;
@@ -140,7 +135,6 @@
           <span>TOMESTONE // LINK-ACTIVE</span>
           <span id="status-tag">SIGNAL</span>
         </div>
-        <h1 id="stage-title"></h1>
         <div id="tap-zone" class="tap-area">
           <div id="scene-text" class="scene-text"></div>
           <div id="whisper-text" class="whisper-box"></div>
@@ -149,7 +143,7 @@
       </div>
 
       <div id="input-area" style="display:none;">
-        <input id="answer-input" type="text" placeholder="ひらがなで目に入ったものを入力" autocomplete="off">
+        <input id="answer-input" type="text" placeholder="ひらがなで入力してね" autocomplete="off">
         <button id="submit-btn">トームストーンに送信</button>
         <div id="feedback" class="msg"></div>
       </div>
@@ -161,21 +155,18 @@
 const scenes = [
   {
     tag: "PLAZA",
-    title: "冷たい感触",
     scene: "リムサ・ロミンサのエーテライトプラザ。人々の足音やざわめきが行き交う広場の片隅で、黒ずんだトームストーンが転がっているのを拾い上げた。",
     whisper: "「……拾ったな。さっきから、おまえの後ろを歩いている足音に気づいているか？」",
     type: "tap"
   },
   {
     tag: "LOWER DECKS",
-    title: "水音のする方へ",
     scene: "都市内エーテライトの『漁師ギルド前（双剣士ギルド）』からすぐのところにある、下層甲板の桟橋へ足を向ける。潮の匂いと波の揺れが近づいてくる。",
     whisper: "「静かに歩けよ。……気配が、おまえの歩幅に合わせてついてきている」",
     type: "tap"
   },
   {
-    tag: "PIER // OBSERVE",
-    title: "桟橋の気配",
+    tag: "PIER",
     scene: "下層甲板の桟橋に立つ。波が板を叩く音と、薄暗い水面の揺らぎ。近くには人の気配もあるが、どこか視線が噛み合わない。",
     whisper: "「桟橋の方を見てみろ、何が見える。……ひらがなで教えてみろよ」",
     type: "input",
@@ -185,17 +176,15 @@ const scenes = [
   },
   {
     tag: "LOOKOUT",
-    title: "足元の揺らぎ",
-    scene: "桟橋で立ち止まり、周囲を見回してみよう（/lookout）。灯りと水面に照らされて、足元の影がゆらりと形を変える。",
-    whisper: "「……見回したな。次は『か・げ・ろ・う』の最初の2文字を繋いで唱えてみろ。……呼ばれたら、もう逃げられないぞ」",
+    scene: "桟橋で立ち止まり、周囲を見回してみよう（/lookout）。灯りと水面に照らされて、足元の何かがゆらりと形を変える。",
+    whisper: "「……見回したな。光と、おまえのあいだに挟まれて、動けば伸び、止まれば消える。\n声もなく、おまえの後ろに寄り添う『それ』を、ひらがな二文字で呼んでみろ」",
     type: "input",
     answers: ["かげ"],
-    wrong: "「……違う。気配が近づいてくるぞ。『か・げ・ろ・う』の1文字目と2文字目だ」",
-    success: "「……呼びやがったな。足元の影が、おまえより少しだけ遅れて動いた……」"
+    wrong: "「……違う。光が当たれば必ずそこにいるはずだ。ひらがな二文字で呼んでみろ」",
+    success: "「……呼びやがったな。足元のそれが、おまえより少しだけ遅れて動いた……」"
   },
   {
     tag: "RESONANCE",
-    title: "消えない残響",
     scene: "桟橋の空気は冷たく張りつめている。画面の文字が、さっきよりもくっきりと浮かび上がる。",
     whisper: "「……ひとつ繋がったな。次は、人の気配が遠のく場所へおびき寄せてやる」",
     type: "end"
@@ -206,7 +195,6 @@ let pos = 0;
 const bootEl = document.getElementById("boot-screen");
 const boxEl = document.getElementById("content-box");
 const tagEl = document.getElementById("status-tag");
-const titleEl = document.getElementById("stage-title");
 const sceneEl = document.getElementById("scene-text");
 const whisperEl = document.getElementById("whisper-text");
 const tapZoneEl = document.getElementById("tap-zone");
@@ -222,7 +210,6 @@ function showScene() {
 
   setTimeout(() => {
     tagEl.textContent = s.tag;
-    titleEl.textContent = s.title;
     sceneEl.textContent = s.scene;
     whisperEl.textContent = s.whisper;
     whisperEl.style.display = s.whisper ? "block" : "none";
