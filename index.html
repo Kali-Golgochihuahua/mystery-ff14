@@ -172,16 +172,25 @@ const scenes = [
     type: "input",
     answers: ["ふね", "こぶね", "せんどう", "れれなす"],
     wrong: "「……そんなものじゃない。ちゃんと桟橋の方を見て、見えたものをひらがなで言ってみろ」",
-    success: "「……そうか、それが見えたか。水面の向こうで、何かが顔を上げた……」"
+    afterText: "「……そうか、それが見えたか。水面の向こうで、何かが顔を上げた……」"
   },
   {
-    tag: "LOOKOUT",
-    scene: "桟橋で立ち止まり、周囲を見回してみよう（/lookout）。灯りと水面に照らされて、足元の何かがゆらりと形を変える。",
-    whisper: "「……見回したな。光と、おまえのあいだに挟まれて、動けば伸び、止まれば消える。\n声もなく、おまえの後ろに寄り添う『それ』を、ひらがな二文字で呼んでみろ」",
+    tag: "EMOTE CHECK",
+    scene: "桟橋で立ち止まり、周囲を見回してみよう（/lookout）。\n見回したあと、本当に周りを確認したかどうかをトームストーンに伝えてみよう（『みた』や『はい』など）。",
+    whisper: "「……本当に周りを見たのか？ 死角から誰か見てるんじゃないか？\nちゃんと見回したなら、ひらがなで白状してみろ……」",
+    type: "input",
+    answers: ["みた", "みまわした", "はい", "した"],
+    wrong: "「……ごまかすなよ。本当に周囲を見回したのか？ 見たなら『みた』か『はい』と打ってみろ……」",
+    afterText: "「……ふうん、見回したのか。なら、おまえのすぐそばにいる『それ』にも気づいたはずだな……」"
+  },
+  {
+    tag: "SHADOW",
+    scene: "灯りと水面に照らされて、足元の何かがゆらりと形を変える。",
+    whisper: "「光と、おまえのあいだに挟まれて、動けば伸び、止まれば消える。\n声もなく、おまえの後ろに寄り添う『それ』を、ひらがな二文字で呼んでみろ」",
     type: "input",
     answers: ["かげ"],
     wrong: "「……違う。光が当たれば必ずそこにいるはずだ。ひらがな二文字で呼んでみろ」",
-    success: "「……呼びやがったな。足元のそれが、おまえより少しだけ遅れて動いた……」"
+    afterText: "「……呼びやがったな。足元のそれが、おまえより少しだけ遅れて動いた……」"
   },
   {
     tag: "RESONANCE",
@@ -192,6 +201,8 @@ const scenes = [
 ];
 
 let pos = 0;
+let waitingNextTap = false;
+
 const bootEl = document.getElementById("boot-screen");
 const boxEl = document.getElementById("content-box");
 const tagEl = document.getElementById("status-tag");
@@ -206,6 +217,7 @@ const msgEl = document.getElementById("feedback");
 
 function showScene() {
   const s = scenes[pos];
+  waitingNextTap = false;
   boxEl.classList.remove("visible");
 
   setTimeout(() => {
@@ -217,6 +229,7 @@ function showScene() {
     inputEl.value = "";
 
     if (s.type === "tap") {
+      guideEl.textContent = "※画面をタップして先へ進む";
       guideEl.style.display = "block";
       areaEl.style.display = "none";
     } else if (s.type === "input") {
@@ -233,6 +246,13 @@ function showScene() {
   }, 220);
 }
 
+function advanceScene() {
+  if (pos < scenes.length - 1) {
+    pos++;
+    showScene();
+  }
+}
+
 bootEl.addEventListener("click", () => {
   bootEl.style.display = "none";
   boxEl.style.display = "block";
@@ -240,22 +260,33 @@ bootEl.addEventListener("click", () => {
 });
 
 tapZoneEl.addEventListener("click", () => {
+  if (waitingNextTap) {
+    advanceScene();
+    return;
+  }
   if (scenes[pos].type === "tap") {
-    pos++;
-    showScene();
+    advanceScene();
+  }
+});
+
+boxEl.addEventListener("click", (e) => {
+  if (waitingNextTap && !e.target.closest("input, button")) {
+    advanceScene();
   }
 });
 
 btnEl.addEventListener("click", () => {
   const s = scenes[pos];
-  if (s.type !== "input") return;
+  if (s.type !== "input" || waitingNextTap) return;
   const val = inputEl.value.trim();
   if (s.answers.includes(val)) {
-    msgEl.textContent = s.success;
-    setTimeout(() => {
-      pos++;
-      showScene();
-    }, 1300);
+    msgEl.textContent = "";
+    whisperEl.textContent = s.afterText;
+    whisperEl.style.display = "block";
+    areaEl.style.display = "none";
+    guideEl.textContent = "※メッセージをタップして次の画面へ進む";
+    guideEl.style.display = "block";
+    waitingNextTap = true;
   } else {
     msgEl.textContent = s.wrong;
   }
