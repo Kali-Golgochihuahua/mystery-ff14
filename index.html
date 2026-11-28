@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ALLAGAN TOME // 影の残響</title>
+<title>ALLAGAN TOME // 残響</title>
 <style>
   body {
     margin: 0;
     background: #04070a;
     color: #cde7e5;
     font-family: monospace, sans-serif;
-    line-height: 1.8;
+    line-height: 1.85;
   }
   .wrap {
     max-width: 640px;
@@ -18,7 +18,7 @@
     padding: 18px;
   }
   .tome-frame {
-    background: linear-gradient(180deg, #0b141a 0%, #060b0f 100%);
+    background: linear-gradient(180deg, #0b141a 0%, #05090d 100%);
     border: 1px solid #1f4e56;
     box-shadow: 0 0 26px rgba(45, 212, 191, 0.14);
     border-radius: 16px;
@@ -30,11 +30,11 @@
   }
   .boot-screen {
     text-align: center;
-    padding: 70px 10px;
+    padding: 72px 10px;
     cursor: pointer;
   }
   .boot-title {
-    font-size: 13px;
+    font-size: 12px;
     letter-spacing: 0.18em;
     color: #5eead4;
     opacity: 0.65;
@@ -72,10 +72,23 @@
     margin: 0 0 14px;
     color: #ecfeff;
   }
-  .log {
+  .scene-text {
     white-space: pre-line;
-    color: #d8e6ea;
+    color: #cbd5e1;
     font-size: 15px;
+    margin-bottom: 16px;
+  }
+  .whisper-box {
+    white-space: pre-line;
+    color: #fda4af;
+    background: rgba(127, 29, 29, 0.14);
+    border-left: 2px solid #fb7185;
+    padding: 12px 14px;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    font-style: italic;
+  }
+  .tap-area {
     cursor: pointer;
   }
   .tap-note {
@@ -125,15 +138,18 @@
       <div>
         <div class="top-bar">
           <span>TOMESTONE // LINK-ACTIVE</span>
-          <span id="phase-label">PROLOGUE</span>
+          <span id="status-tag">SIGNAL</span>
         </div>
         <h1 id="stage-title"></h1>
-        <div id="stage-text" class="log"></div>
-        <div id="tap-guide" class="tap-note">※メッセージをタップして次へ進もう</div>
+        <div id="tap-zone" class="tap-area">
+          <div id="scene-text" class="scene-text"></div>
+          <div id="whisper-text" class="whisper-box"></div>
+          <div id="tap-guide" class="tap-note">※画面をタップして先へ進む</div>
+        </div>
       </div>
 
       <div id="input-area" style="display:none;">
-        <input id="answer-input" type="text" placeholder="ひらがなで入力してね" autocomplete="off">
+        <input id="answer-input" type="text" placeholder="ひらがなで目に入ったものを入力" autocomplete="off">
         <button id="submit-btn">トームストーンに送信</button>
         <div id="feedback" class="msg"></div>
       </div>
@@ -144,33 +160,44 @@
 <script>
 const scenes = [
   {
-    phase: "START // PLAZA",
-    title: "拾い上げたトームストーン",
-    text: "リムサ・ロミンサのエーテライトプラザ（広場）で、冷たいトームストーンを拾い上げた。\n\nうっすらと光る画面の奥から、誰かの声が滲み出てくる。\n「……拾ったな。さっきから、おまえの後ろを歩いている足音に気づいているか？」",
+    tag: "PLAZA",
+    title: "冷たい感触",
+    scene: "リムサ・ロミンサのエーテライトプラザ。人々の足音やざわめきが行き交う広場の片隅で、黒ずんだトームストーンが転がっているのを拾い上げた。",
+    whisper: "「……拾ったな。さっきから、おまえの後ろを歩いている足音に気づいているか？」",
     type: "tap"
   },
   {
-    phase: "MOVE // LOWER DECKS",
-    title: "潮騒の向こうへ",
-    text: "都市内エーテライトの『漁師ギルド前（双剣士ギルド）』からすぐのところにある、下層甲板の桟橋へ向かえ。\n\nそこには小舟や倉庫があり、船頭レレナスや倉庫番ロンヴルドの姿も見えるはずだ。\n\n目的地にたどり着いたら、目の前に見えるものをひらがなで入力して知らせろ。",
-    type: "input",
-    answers: ["こぶね", "そうこ"],
-    wrong: "まだ見えたものが噛み合っていないようだ。桟橋のそばにある「こぶね」か「そうこ」を、ひらがなで入力してみてな。",
-    success: "見えたものが重なった瞬間、水面の揺れがふっと止まる……"
+    tag: "LOWER DECKS",
+    title: "水音のする方へ",
+    scene: "都市内エーテライトの『漁師ギルド前（双剣士ギルド）』からすぐのところにある、下層甲板の桟橋へ足を向ける。潮の匂いと波の揺れが近づいてくる。",
+    whisper: "「静かに歩けよ。……気配が、おまえの歩幅に合わせてついてきている」",
+    type: "tap"
   },
   {
-    phase: "ACT 1 // LOOKOUT",
-    title: "第1幕：足元に伸びる気配",
-    text: "下層甲板の桟橋に着いたな。\n\n小舟と倉庫のそばで立ち止まり、周囲を見回してみよう（/lookout）。\nレレナスもロンヴルドも気づいていないのに、足元に黒い形が伸びている。\n\n『か・げ・ろ・う』の最初の2文字を順番に繋いだ言葉を唱えよ。",
+    tag: "PIER // OBSERVE",
+    title: "桟橋の気配",
+    scene: "下層甲板の桟橋に立つ。波が板を叩く音と、薄暗い水面の揺らぎ。近くには人の気配もあるが、どこか視線が噛み合わない。",
+    whisper: "「桟橋の方を見てみろ、何が見える。……ひらがなで教えてみろよ」",
+    type: "input",
+    answers: ["ふね", "こぶね", "せんどう", "れれなす"],
+    wrong: "「……そんなものじゃない。ちゃんと桟橋の方を見て、見えたものをひらがなで言ってみろ」",
+    success: "「……そうか、それが見えたか。水面の向こうで、何かが顔を上げた……」"
+  },
+  {
+    tag: "LOOKOUT",
+    title: "足元の揺らぎ",
+    scene: "桟橋で立ち止まり、周囲を見回してみよう（/lookout）。灯りと水面に照らされて、足元の影がゆらりと形を変える。",
+    whisper: "「……見回したな。次は『か・げ・ろ・う』の最初の2文字を繋いで唱えてみろ。……呼ばれたら、もう逃げられないぞ」",
     type: "input",
     answers: ["かげ"],
-    wrong: "気配が揺れている……。「か・げ・ろ・う」の1文字目「か」と2文字目「げ」を続けて読んでみよう。",
-    success: "「かげ」と唱えた瞬間、足元の黒い形がわずかに震えた気がした……。"
+    wrong: "「……違う。気配が近づいてくるぞ。『か・げ・ろ・う』の1文字目と2文字目だ」",
+    success: "「……呼びやがったな。足元の影が、おまえより少しだけ遅れて動いた……」"
   },
   {
-    phase: "ACT 1 CLEAR",
-    title: "第1幕 完了：消えない気配",
-    text: "桟橋の気配は静まったように見えた。\n\nけれど、トームストーンの画面には新しい文字が刻まれている。\n「……影を呼んだな。次は、人の気配が遠のく場所へ来い」\n\nひでちゃん、第1幕クリアやで！この調子で次の展開も一緒に作っていこうな〜！",
+    tag: "RESONANCE",
+    title: "消えない残響",
+    scene: "桟橋の空気は冷たく張りつめている。画面の文字が、さっきよりもくっきりと浮かび上がる。",
+    whisper: "「……ひとつ繋がったな。次は、人の気配が遠のく場所へおびき寄せてやる」",
     type: "end"
   }
 ];
@@ -178,9 +205,11 @@ const scenes = [
 let pos = 0;
 const bootEl = document.getElementById("boot-screen");
 const boxEl = document.getElementById("content-box");
-const phaseEl = document.getElementById("phase-label");
+const tagEl = document.getElementById("status-tag");
 const titleEl = document.getElementById("stage-title");
-const textEl = document.getElementById("stage-text");
+const sceneEl = document.getElementById("scene-text");
+const whisperEl = document.getElementById("whisper-text");
+const tapZoneEl = document.getElementById("tap-zone");
 const guideEl = document.getElementById("tap-guide");
 const areaEl = document.getElementById("input-area");
 const inputEl = document.getElementById("answer-input");
@@ -192,9 +221,11 @@ function showScene() {
   boxEl.classList.remove("visible");
 
   setTimeout(() => {
-    phaseEl.textContent = s.phase;
+    tagEl.textContent = s.tag;
     titleEl.textContent = s.title;
-    textEl.textContent = s.text;
+    sceneEl.textContent = s.scene;
+    whisperEl.textContent = s.whisper;
+    whisperEl.style.display = s.whisper ? "block" : "none";
     msgEl.textContent = "";
     inputEl.value = "";
 
@@ -221,7 +252,7 @@ bootEl.addEventListener("click", () => {
   showScene();
 });
 
-textEl.addEventListener("click", () => {
+tapZoneEl.addEventListener("click", () => {
   if (scenes[pos].type === "tap") {
     pos++;
     showScene();
@@ -231,13 +262,13 @@ textEl.addEventListener("click", () => {
 btnEl.addEventListener("click", () => {
   const s = scenes[pos];
   if (s.type !== "input") return;
-  const val = inputEl.value.trim().toLowerCase();
+  const val = inputEl.value.trim();
   if (s.answers.includes(val)) {
     msgEl.textContent = s.success;
     setTimeout(() => {
       pos++;
       showScene();
-    }, 1200);
+    }, 1300);
   } else {
     msgEl.textContent = s.wrong;
   }
