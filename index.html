@@ -198,7 +198,7 @@
         <h1>シリウス大灯台 — 影と光の記録</h1>
         <p>画面の景色と記録を見比べながら進んでください</p>
       </div>
-      <div class="scene-badge" id="sceneBadge">第1幕 / 全5幕</div>
+      <div class="scene-badge" id="sceneBadge">第0幕 / 全5幕</div>
     </header>
     <main class="log" id="log"></main>
     <section class="controls" id="controls"></section>
@@ -237,6 +237,40 @@
       renderFn(controlsEl);
     }
 
+    // 第0幕：リムサ・ロミンサ〜船頭・幻影諸島からの引き込み
+    function startAct0() {
+      badgeEl.textContent = "第0幕 / 全5幕";
+      addMessage("【導入】リムサ・ロミンサ〜港の気配〜船頭と幻影諸島", "area");
+      addMessage("リムサ・ロミンサの潮風とざわめきのなかに、どこか別の場所へ誘うような冷たい気配が混じっている。ふと足元を見ると、自分の影がわずかに歪んで見えた。", "system", "記録");
+      addMessage("影を纏う船頭や、幻影諸島の気配に惹かれるように歩き出すと、気づけば元の航路から引き離され、シリウス大灯台の影が目の前に迫っていた。", "system", "記録");
+      setControls((box) => {
+        const choices = document.createElement("div");
+        choices.className = "choices";
+        const options = [
+          { label: "灯台の光を目指して近づく", reply: "道標のように見える光に惹かれるのは、引き入れられる者にとって自然なことだ。" },
+          { label: "引き返す場所を探す", reply: "振り返ったときには、もう船着場の気配は遠ざかっていた。" }
+        ];
+        options.forEach((opt) => {
+          const btn = document.createElement("button");
+          btn.textContent = opt.label;
+          btn.onclick = () => {
+            addMessage(opt.label, "player");
+            addMessage(opt.reply, "whisper", "記録");
+            setControls((b2) => {
+              const nextBtn = document.createElement("button");
+              nextBtn.className = "primary";
+              nextBtn.textContent = "シリウス大灯台の水路へ入る";
+              nextBtn.onclick = startAct1;
+              b2.appendChild(nextBtn);
+            });
+          };
+          choices.appendChild(btn);
+        });
+        box.appendChild(choices);
+      });
+    }
+
+    // 第1幕：水路と遅れてくる気配
     function startAct1() {
       badgeEl.textContent = "第1幕 / 全5幕";
       addMessage("【探索地点】灯台の入口〜一直線の水路〜突き当たり〜右へ曲がる道", "area");
@@ -269,7 +303,6 @@
         box.appendChild(choices);
       });
     }
-
     function startAct2() {
       badgeEl.textContent = "第2幕 / 全5幕";
       addMessage("【探索地点】エーテルポンプ室〜階段〜崩れた灯台内〜大広間（前半）", "area");
@@ -308,6 +341,7 @@
         box.appendChild(row);
       });
     }
+
     function startAct3() {
       badgeEl.textContent = "第3幕 / 全5幕";
       addMessage("【探索地点】光る結晶〜左の崩れた階段〜強い照明〜分かれ道（右へ）〜青い光る塔", "area");
@@ -372,7 +406,6 @@
         box.appendChild(row);
       });
     }
-
     function startAct5() {
       badgeEl.textContent = "第5幕 / 全5幕";
       addMessage("……本当に、影が光に負けて弱まったと思っているのか？", "whisper", "記録");
@@ -392,6 +425,7 @@
         box.appendChild(btn);
       });
     }
+
     function triggerBlackoutEyes() {
       const overlay = document.getElementById("blackout");
       const eyesWrap = document.getElementById("eyesWrap");
@@ -434,7 +468,7 @@
       setTimeout(() => { resetBtn.style.display = "block"; }, 13500);
     }
 
-    startAct1();
+    startAct0();
   </script>
 </body>
 </html>
