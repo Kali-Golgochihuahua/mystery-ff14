@@ -6,28 +6,28 @@
   <title>シリウス大灯台 — 影と光の記録</title>
   <style>
     :root {
-      --bg: #07090d;
-      --panel: #0e131b;
-      --panel-2: #141b26;
-      --text: #e6ebf2;
-      --muted: #8a96a8;
+      --bg: #06080c;
+      --panel: #0c1017;
+      --panel-2: #131923;
+      --text: #e2e7ef;
+      --muted: #7f8b9d;
       --accent: #56b4ff;
-      --border: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.08);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: radial-gradient(circle at top, #101722 0%, var(--bg) 70%);
+      background: radial-gradient(circle at top, #0e141e 0%, var(--bg) 72%);
       color: var(--text);
       font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
       min-height: 100vh;
       display: flex;
       justify-content: center;
       padding: 20px 14px 48px;
-      line-height: 1.75;
+      line-height: 1.8;
     }
     .app { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 14px; }
     header.top-bar {
-      background: rgba(14, 19, 27, 0.88);
+      background: rgba(12, 16, 23, 0.9);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 14px 18px;
@@ -36,13 +36,13 @@
       align-items: center;
       gap: 12px;
     }
-    .title-group h1 { font-size: 1.05rem; letter-spacing: 0.06em; }
+    .title-group h1 { font-size: 1.05rem; letter-spacing: 0.08em; }
     .title-group p { font-size: 0.78rem; color: var(--muted); }
     .scene-badge {
       font-size: 0.75rem;
-      color: var(--accent);
-      background: rgba(86, 180, 255, 0.1);
-      border: 1px solid rgba(86, 180, 255, 0.25);
+      color: #a9c8e8;
+      background: rgba(86, 180, 255, 0.08);
+      border: 1px solid rgba(86, 180, 255, 0.22);
       padding: 5px 10px;
       border-radius: 999px;
       white-space: nowrap;
@@ -56,10 +56,10 @@
     }
     .msg.system { background: var(--panel); }
     .msg.area {
-      background: rgba(86, 180, 255, 0.06);
-      border-color: rgba(86, 180, 255, 0.2);
-      font-size: 0.88rem;
-      color: #b8d8f8;
+      background: rgba(86, 180, 255, 0.05);
+      border-color: rgba(86, 180, 255, 0.18);
+      font-size: 0.86rem;
+      color: #adc9e6;
     }
     .msg.player {
       background: var(--panel-2);
@@ -68,11 +68,11 @@
       max-width: 86%;
     }
     .msg.whisper {
-      background: rgba(255, 107, 107, 0.06);
-      border-color: rgba(255, 107, 107, 0.24);
-      color: #ffd7d7;
+      background: rgba(255, 95, 95, 0.06);
+      border-color: rgba(255, 95, 95, 0.25);
+      color: #f3d6d6;
     }
-    .msg-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; display: block; }
+    .msg-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; display: block; letter-spacing: 0.06em; }
     .controls {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -86,27 +86,27 @@
     button {
       background: var(--panel-2);
       color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 10px;
       padding: 10px 14px;
       font-size: 0.9rem;
       cursor: pointer;
     }
     button.primary {
-      background: rgba(86, 180, 255, 0.16);
-      border-color: rgba(86, 180, 255, 0.45);
+      background: rgba(86, 180, 255, 0.14);
+      border-color: rgba(86, 180, 255, 0.42);
     }
     button.danger-btn {
-      background: rgba(255, 107, 107, 0.14);
-      border-color: rgba(255, 107, 107, 0.45);
-      color: #ffe2e2;
+      background: rgba(255, 95, 95, 0.14);
+      border-color: rgba(255, 95, 95, 0.45);
+      color: #ffe0e0;
     }
     .input-row { display: flex; gap: 8px; }
     input[type="text"] {
       flex: 1;
-      background: #080b10;
+      background: #070a0f;
       color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 0.92rem;
@@ -168,7 +168,7 @@
     .eyes-wrap.look-right .pupil { transform: translate(-12%, -50%); }
     .after-line {
       font-size: 0.92rem;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.16em;
       color: rgba(230, 235, 242, 0.78);
       opacity: 0;
       transition: opacity 1.8s ease;
@@ -196,7 +196,7 @@
     <header class="top-bar">
       <div class="title-group">
         <h1>シリウス大灯台 — 影と光の記録</h1>
-        <p>画面とメッセージを見比べながら進めてな</p>
+        <p>画面の景色と記録を見比べながら進んでください</p>
       </div>
       <div class="scene-badge" id="sceneBadge">第1幕 / 全5幕</div>
     </header>
@@ -240,15 +240,15 @@
     function startAct1() {
       badgeEl.textContent = "第1幕 / 全5幕";
       addMessage("【探索地点】灯台の入口〜一直線の水路〜突き当たり〜右へ曲がる道", "area");
-      addMessage("足首まである水の上を歩いてるんやね。ちゃぷん、って足音が響くけど……さっき止まったのに、水面の波紋がほんの少しだけ遅れて揺れてへん？", "system", "記録");
-      addMessage("突き当たりを右へ曲がったとき、後ろの気配はどうやった？画面の向こうだけやなくて、いま座ってる場所の後ろの空気も冷えてへんか、ちょっとだけ確認してみて。", "system", "記録");
+      addMessage("足首ほどの水面を歩いていく。足音が止まったはずなのに、水面の波紋だけがわずかに遅れて揺れているように見える。", "system", "記録");
+      addMessage("突き当たりを右へ曲がったとき、後ろの気配はどうだっただろうか。画面の向こうだけでなく、いま座っている場所の後ろの空気も、少しだけ確認してみてほしい。", "system", "記録");
       setControls((box) => {
         const choices = document.createElement("div");
         choices.className = "choices";
         const options = [
-          { label: "後ろを確認した（何もなかった）", reply: "……そう。何も見えへんかったなら、それでええんやけど。……ほんまに、さっきと同じやったかな？" },
-          { label: "後ろを確認した（何か気配がした）", reply: "……やっぱり何かおったんやね。でも、見えたものが『いまのあんた』やとは限らへんで。" },
-          { label: "確認しない", reply: "見ないふりをしても、後ろにあるものは消えへんよ。……むしろ、気づいてないほうが近づきやすいみたいやね。" }
+          { label: "後ろを確認した（何もなかった）", reply: "……そうか。何も見えなかったのなら、それでいい。……本当に、さっきと同じだっただろうか。" },
+          { label: "後ろを確認した（何か気配がした）", reply: "……やはり何かいたのだな。だが、見えたものが『いまのあなた』であるとは限らない。" },
+          { label: "確認しない", reply: "見ないふりをしても、後ろにあるものは消えない。……むしろ、気づいていないほうが近づきやすい。" }
         ];
         options.forEach((opt) => {
           const btn = document.createElement("button");
@@ -273,13 +273,13 @@
     function startAct2() {
       badgeEl.textContent = "第2幕 / 全5幕";
       addMessage("【探索地点】エーテルポンプ室〜階段〜崩れた灯台内〜大広間（前半）", "area");
-      addMessage("青白く光る巨大なポンプの前に出たね。何かを吸い上げるみたいな低い唸りが聞こえてきそうやけど……後ろの『かげ』、あの青い光に引き寄せられてへん？", "system", "記録");
-      addMessage("階段を登って崩れた灯台を抜け、広い大広間に出たね。広いところやと、自分の後ろにどんな影が伸びてるのか、かえってごまかしきらんようになるで。", "system", "記録");
+      addMessage("青白く光る巨大なポンプの前に出た。何かを引き上げるような低い唸りが響いている。……後ろの『影』は、あの青い光に引き寄せられていないだろうか。", "system", "記録");
+      addMessage("階段を登り、崩れた灯台を抜けて広い大広間に出た。開けた場所ほど、自分の後ろに伸びる影の形をごまかしきれなくなる。", "system", "記録");
       setControls((box) => {
         const hint = document.createElement("p");
         hint.style.fontSize = "0.82rem";
         hint.style.color = "var(--muted)";
-        hint.textContent = "画面のキャラクターや足元・後ろを見て、いま感じた気配や行動を入力してみて（例：ついてきてる、薄れてきた、振り返る など）。";
+        hint.textContent = "画面のキャラクターや足元・後ろを見て、いま感じた気配や行動を入力してください（例：ついてきている、薄れてきた、振り返る など）。";
         const row = document.createElement("div");
         row.className = "input-row";
         const input = document.createElement("input");
@@ -291,7 +291,7 @@
         const submit = () => {
           const val = input.value.trim() || "（画面の後ろを見つめている）";
           addMessage(val, "player");
-          addMessage("なるほど、そう見えるんやね。でも、この灯台はもともと船頭や幻影諸島に引き入れられた場所。ただの迷い道やないんやで。", "system", "記録");
+          addMessage("そう見えているのか。だが、この灯台はもともと船頭や幻影諸島に引き入れられた場所。ただの迷い道ではない。", "system", "記録");
           setControls((b2) => {
             const nextBtn = document.createElement("button");
             nextBtn.className = "primary";
@@ -311,15 +311,15 @@
     function startAct3() {
       badgeEl.textContent = "第3幕 / 全5幕";
       addMessage("【探索地点】光る結晶〜左の崩れた階段〜強い照明〜分かれ道（右へ）〜青い光る塔", "area");
-      addMessage("うわ、結晶の光がめっちゃ強い……！でも見て、強い光のそばやのに、後ろの『かげ』がだんだん力を失って薄れていってるように見えへん？", "system", "記録");
-      addMessage("行き止まりだと思って焦ったけど、左の崩れたところから階段へつながってたね。途中の強い照明や、頂上付近の分かれ道（左は行き止まりで、右へ進む道）を越えて、崩れた壁の向こうに青い光る塔が見えたはずや。", "system", "記録");
-      addMessage("『光が強まるほど、影は消えていく』——そう思えてきたやろ？画面の中だけを見ていれば、もう大丈夫な気がしてくるよね。", "system", "記録");
+      addMessage("結晶の光が強く照らしている。……それなのに、強い光のそばで、後ろの『影』が少しずつ力を失い、薄れていっているように見えないだろうか。", "system", "記録");
+      addMessage("行き止まりだと思った先から、左の崩れた箇所を経て階段へとつながっている。途中の強い照明や、上部の分かれ道（左は行き止まり、右へ進む道）を越えると、崩れた外壁の向こうに青い光る塔が見える。", "system", "記録");
+      addMessage("『光が強まるほど、影は消えていく』——そう思えてきたはずだ。画面の中だけを見ていれば、もう大丈夫な気がしてくる。", "system", "記録");
       setControls((box) => {
         const choices = document.createElement("div");
         choices.className = "choices";
         const opts = [
-          { label: "光に近づけば逃げ切れる気がする", reply: "……そう思わせてくれるのが、この灯台のうまいところなんやね。" },
-          { label: "まだ油断できない", reply: "警戒してるんやね。……でも、光に目がくらむと、足元の変化には気づきにくくなるよ。" }
+          { label: "光に近づけば逃げ切れる気がする", reply: "……そう思わせてくれるのが、この灯台の巧妙なところだ。" },
+          { label: "まだ油断できない", reply: "警戒しているのか。……だが、光に目がくらむと、足元の変化には気づきにくくなる。" }
         ];
         opts.forEach((o) => {
           const btn = document.createElement("button");
@@ -344,13 +344,13 @@
     function startAct4() {
       badgeEl.textContent = "第4幕 / 全5幕";
       addMessage("【探索地点】登りきった先の大広間〜続く階段〜巨大な光と配管〜てっぺんの大広間", "area");
-      addMessage("すごい……ついに、てっぺんの大広間まで登りきったね。左右にそびえる柱と眩しい結晶、中央の青い光。ここまで来たら、もう影なんてどこにもないみたいや。", "system", "記録");
-      addMessage("『助かった』『これで終わる』——そう思ったやろ？ほっと息をついた、その瞬間。", "system", "記録");
+      addMessage("ついに、てっぺんの大広間まで登りきった。左右にそびえる柱と眩しい結晶、中央の青い光。ここまで来れば、影などどこにも残っていないように見える。", "system", "記録");
+      addMessage("『助かった』『これで終わる』——そう思っただろう。息をついた、その瞬間。", "system", "記録");
       setControls((box) => {
         const hint = document.createElement("p");
         hint.style.fontSize = "0.82rem";
         hint.style.color = "var(--muted)";
-        hint.textContent = "いまの気持ちや最後の言葉・エモートを入力してみて（例：助かった、終わり、ありがとう など）。";
+        hint.textContent = "いまの気持ちや最後の言葉・エモートを入力してください（例：助かった、終わり、ありがとう など）。";
         const row = document.createElement("div");
         row.className = "input-row";
         const input = document.createElement("input");
@@ -375,18 +375,18 @@
 
     function startAct5() {
       badgeEl.textContent = "第5幕 / 全5幕";
-      addMessage("……ねえ、ほんまに、影が光に負けて弱まったと思う？", "whisper", "記録");
-      addMessage("違うんよ。船頭も、幻影諸島も、このシリウス大灯台も、あんたをここまで引き入れるために『そう見せてた』だけ。影が弱まったんやなくて、役割が逆転したんやで。", "whisper", "記録");
-      addMessage("いま光の中に立っている『あんた』は、灯台に囚われて置き去りにされた『かげ』のほう。本来のあんたは、もう……", "whisper", "記録");
-      addMessage("……ごめんね。画面の中の話やと思ってたやろ？いま、あんたの後ろはどうなってる？部屋の中でも、光があるところには必ず影ができる。", "whisper", "現実");
-      addMessage("さあ、ほんまに後ろを確認してみて。……振り返ったとき、そこに立ってたのは、どっちやったかな？", "whisper", "現実");
+      addMessage("……本当に、影が光に負けて弱まったと思っているのか？", "whisper", "記録");
+      addMessage("違う。船頭も、幻影諸島も、このシリウス大灯台も、あなたをここまで引き入れるために『そう見せていた』だけだ。影が弱まったのではない。役割が逆転したのだ。", "whisper", "記録");
+      addMessage("いま光の中に立っている『あなた』は、灯台に囚われて置き去りにされた『影』のほうだ。本来のあなたは、もう……", "whisper", "記録");
+      addMessage("……画面の中の出来事だと思っていたのだろう。いま、あなたの後ろはどうなっている？部屋の中でも、光がある場所には必ず影ができる。", "whisper", "現実");
+      addMessage("さあ、本当に後ろを確認してみてほしい。……振り返ったとき、そこに立っていたのは、どちらだっただろうか。", "whisper", "現実");
       setControls((box) => {
         const btn = document.createElement("button");
         btn.className = "danger-btn";
         btn.textContent = "後ろを確認した";
         btn.onclick = () => {
           addMessage("後ろを確認した", "player");
-          addMessage("……遅かったね。もう、ずっと前から後ろにおったんやから。", "whisper", "記録");
+          addMessage("……遅かったな。もう、ずっと前から後ろにいたのだから。", "whisper", "記録");
           setTimeout(triggerBlackoutEyes, 1400);
         };
         box.appendChild(btn);
