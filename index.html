@@ -48,7 +48,8 @@
   @keyframes pulse {
     0%, 100% { opacity: 0.35; }
     50% { opacity: 1; }
-  }.content-box {
+  }
+  .content-box {
     display: none;
     opacity: 0;
     transition: opacity 1.4s ease;
@@ -118,8 +119,89 @@
     color: #fda4af;
     font-size: 14px;
   }
+  .blackout-screen {
+    position: fixed;
+    inset: 0;
+    background: #000000;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 1.8s ease;
+    padding: 24px;
+    text-align: center;
+  }
+  .blackout-screen.active {
+    display: flex;
+    opacity: 1;
+  }
+  .eyes-box {
+    display: flex;
+    gap: 44px;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 2.6s ease, transform 2.4s ease;
+    transform: scale(0.96) translateX(0px);
+    margin-bottom: 34px;
+  }
+  .eyes-box.visible {
+    opacity: 1;
+    transform: scale(1) translateX(0px);
+  }
+  .eyes-box.look-left {
+    transform: scale(1.02) translateX(-10px);
+  }
+  .eyes-box.look-right {
+    transform: scale(1.02) translateX(10px);
+  }
+  .eyes-box.fade-out {
+    opacity: 0;
+    transition: opacity 2.2s ease;
+  }
+  .eye-orb {
+    width: 58px;
+    height: 22px;
+    border-radius: 50% / 70%;
+    background: radial-gradient(ellipse at center, #ffffff 0%, #99f6e4 45%, rgba(45, 212, 191, 0.25) 78%, transparent 100%);
+    box-shadow: 0 0 18px rgba(153, 246, 228, 0.85), 0 0 42px rgba(45, 212, 191, 0.45);
+    position: relative;
+    overflow: hidden;
+    transform-origin: center;
+    transition: transform 0.14s ease;
+  }
+  .eye-orb.blink {
+    transform: scaleY(0.06);
+  }
+  .eye-pupil {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 10px;
+    height: 16px;
+    background: #030508;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: transform 0.45s ease;
+  }
+  .eyes-box.look-left .eye-pupil { transform: translate(-88%, -50%); }
+  .eyes-box.look-right .eye-pupil { transform: translate(-12%, -50%); }
+  .last-whisper {
+    font-size: 14px;
+    letter-spacing: 0.14em;
+    color: #fda4af;
+    opacity: 0;
+    transition: opacity 1.8s ease;
+    min-height: 24px;
+  }
+  .last-whisper.show {
+    opacity: 1;
+  }
 </style>
-</head><body>
+</head>
+<body>
 <div class="wrap">
   <div class="tome-frame">
     <div id="boot-screen" class="boot-screen">
@@ -147,6 +229,14 @@
       </div>
     </div>
   </div>
+</div>
+
+<div id="blackout-screen" class="blackout-screen">
+  <div id="eyes-box" class="eyes-box" aria-hidden="true">
+    <div id="eye-left" class="eye-orb"><div class="eye-pupil"></div></div>
+    <div id="eye-right" class="eye-orb"><div class="eye-pupil"></div></div>
+  </div>
+  <div id="last-whisper" class="last-whisper"></div>
 </div>
 
 <script>
@@ -233,15 +323,59 @@ const scenes = [
     afterText: "「……『あと』からついてくるもの。おまえが歩けば、そいつも『あと』から歩く……」"
   },
   {
-    tag: "CONTINUE",
-    scene: "幻影諸島の風に混ざって、自分の影がわずかに揺れた気がした。",
-    whisper: "「……『かげ』が、『あと』からついてくる。次は何をするのか、もうわかっているだろう？」",
-    type: "end"
+    tag: "PHAROS ENTRY // CANAL",
+    scene: "幻影諸島からシリウス大灯台へ足を踏み入れる。灯台の入口を抜けると、足首ほどの水が張った一直線の水路が続いている。\n立ち止まっても、水面の波紋だけがわずかに遅れて揺れている。",
+    whisper: "「……入ってきたな。水路の波紋が遅れて揺れているの、見えただろう？\nおまえの『あと』から、もうここまで踏み込んでいるんだよ……」",
+    type: "tap"
+  },
+  {
+    tag: "CANAL TURN // PUMP",
+    scene: "水路の突き当たりを右へ曲がり、エーテルポンプ室と階段、崩れた灯台を抜けて広い空間へ出る。\n青白く光る巨大なポンプが低い音を立てて稼働している。灯台の光と影が入り混じり、足元の影の輪郭が揺れる。",
+    whisper: "「……角を曲がったとき、後ろを見なかったな？\nこの灯台も、幻影諸島も、おまえをここまで引き込むために用意されているんだ……」",
+    type: "input",
+    answers: ["みた", "みない", "みなかった", "こわい", "きづいた", "はい", "した"],
+    wrong: "「……逃げるなよ。後ろの気配をどう感じたか、ひらがなで言ってみろ……」",
+    afterText: "「……ふうん、そうか。光が強まるほど、影は薄れていくように見えるだろう？」"
+  },
+  {
+    tag: "CRYSTAL // BLUE TOWER",
+    scene: "光る結晶のエリアを抜けて左の崩れた箇所から階段へ上がり、強い照明と上部の分かれ道（左は行き止まり、右へ進む道）を越える。\n崩れた外壁の隙間から外を覗くと、遠くに青い光る塔が浮かび上がっている。",
+    whisper: "「……強い光と、遠くの青い塔が見えただろう？\n光が強まるほど、おまえの『かげ』は力を失っていくように見えるはずだ……」",
+    type: "input",
+    answers: ["うすい", "きえた", "うすれた", "ちいさい", "ない", "みえた", "はい"],
+    wrong: "「……よく見てみろ。強い光のそばで、おまえの『かげ』はどうなっている？ ひらがなで言ってみろ」",
+    afterText: "「……そう思わせておけば、おまえは疑わずに上へ登っていくんだよ……」"
+  },
+  {
+    tag: "ASCENT // SUMMIT HALL",
+    scene: "青く光る床の広間と、さらに続く階段、天井や壁を覆う眩しい光と配管を越えて、ついにてっぺんの大広間へ登りきる。\n左右の柱と黄金色の結晶、中央の青白い光に囲まれ、周囲は強い光に満たされている。",
+    whisper: "「……てっぺんだな。もう『かげ』なんてどこにもないように見えるだろう？\n『助かった』と思ったか？ ほっとしたか？」",
+    type: "input",
+    answers: ["たすかった", "おわり", "はい", "ほっとした", "きえた", "ない"],
+    wrong: "「……素直に言ってみろよ。てっぺんに来て、いまどう思っている？ ひらがなで打ってみろ」",
+    afterText: "「……『助かった』か。……本当に、弱まったのは『かげ』のほうだったかな？」"
+  },
+  {
+    tag: "REVERSAL",
+    scene: "てっぺんの大広間の光がひときわ強く輝いた瞬間、周囲の気配が反転する。\n光の中に立っているのは誰で、後ろに寄り添っていたのは誰だったのか——境界が崩れていく。",
+    whisper: "「……ふふ、騙されたな。光で弱まったように見せていたのは、おまえをここまで引き入れるためだ。\n『あと』からついてきていた『かげ』と、いまここに立っている『おまえ』——役割が逆転したんだよ……」",
+    type: "tap"
+  },
+  {
+    tag: "BEHIND YOU",
+    scene: "画面の向こうから、視線が現実の部屋や自分の後ろへと引き剥がされていく。\n光がある場所には、必ず影ができる。",
+    whisper: "「……なあ、画面の中の話だと思っているのか？\nいま、おまえの『うしろ』はどうなっている？ 部屋の中でも、光があれば影ができる。\n本当に後ろを確認したなら、『みた』と打ってみろ……」",
+    type: "input",
+    answers: ["みた", "みまわした", "はい", "した"],
+    wrong: "「……まだ確認していないのか？ 後ろを振り返ってから、『みた』と打ってみろ……」",
+    afterText: "「……遅かったな。もう、ずっと前から『うしろ』にいたんだよ……」",
+    triggerEyesAfter: true
   }
 ];
 
 let pos = 0;
 let waitingNextTap = false;
+let pendingEyesAfter = false;
 
 const bootEl = document.getElementById("boot-screen");
 const boxEl = document.getElementById("content-box");
@@ -255,9 +389,50 @@ const inputEl = document.getElementById("answer-input");
 const btnEl = document.getElementById("submit-btn");
 const msgEl = document.getElementById("feedback");
 
+const blackoutEl = document.getElementById("blackout-screen");
+const eyesBoxEl = document.getElementById("eyes-box");
+const eyeLeftEl = document.getElementById("eye-left");
+const eyeRightEl = document.getElementById("eye-right");
+const lastWhisperEl = document.getElementById("last-whisper");
+
+function startBlackoutEyes() {
+  blackoutEl.classList.add("active");
+
+  setTimeout(() => {
+    eyesBoxEl.classList.add("visible");
+  }, 1800);
+
+  const blink = () => {
+    eyeLeftEl.classList.add("blink");
+    eyeRightEl.classList.add("blink");
+    setTimeout(() => {
+      eyeLeftEl.classList.remove("blink");
+      eyeRightEl.classList.remove("blink");
+    }, 160);
+  };
+
+  setTimeout(blink, 4500);
+  setTimeout(() => { eyesBoxEl.classList.add("look-left"); }, 5300);
+  setTimeout(() => {
+    eyesBoxEl.classList.remove("look-left");
+    eyesBoxEl.classList.add("look-right");
+  }, 6600);
+  setTimeout(() => {
+    eyesBoxEl.classList.remove("look-right");
+    blink();
+  }, 7900);
+
+  setTimeout(() => { eyesBoxEl.classList.add("fade-out"); }, 9300);
+  setTimeout(() => {
+    lastWhisperEl.textContent = "「……いま、目が合ったな。」";
+    lastWhisperEl.classList.add("show");
+  }, 11100);
+}
+
 function showScene() {
   const s = scenes[pos];
   waitingNextTap = false;
+  pendingEyesAfter = false;
   boxEl.classList.remove("visible");
 
   setTimeout(() => {
@@ -287,6 +462,10 @@ function showScene() {
 }
 
 function advanceScene() {
+  if (pendingEyesAfter) {
+    startBlackoutEyes();
+    return;
+  }
   if (pos < scenes.length - 1) {
     pos++;
     showScene();
@@ -324,7 +503,12 @@ btnEl.addEventListener("click", () => {
     whisperEl.textContent = s.afterText;
     whisperEl.style.display = "block";
     areaEl.style.display = "none";
-    guideEl.textContent = "※メッセージをタップして次の画面へ進む";
+    if (s.triggerEyesAfter) {
+      pendingEyesAfter = true;
+      guideEl.textContent = "※画面をタップして先へ進む";
+    } else {
+      guideEl.textContent = "※メッセージをタップして次の画面へ進む";
+    }
     guideEl.style.display = "block";
     waitingNextTap = true;
   } else {
